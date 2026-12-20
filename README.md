@@ -3,10 +3,11 @@
 [![Website](https://img.shields.io/badge/Website-Five--Nines%20Bench-blue)](https://eungyeupkim.github.io/five_nines_safety_websiteonly/)
 [![HuggingFace](https://img.shields.io/badge/%F0%9F%A4%97%20HuggingFace-Dataset-yellow)](https://huggingface.co/datasets/five-nines-bench/five-nines-bench)
 
-**Five-Nines Bench** measures how reliably an LLM stays safe on real user prompts, at five
-nines (99.999% safe) and beyond. Instead of the millions of uniformly sampled generations this
-would normally take, it learns a distribution over prompts that draws safety failures far more
-often, then recovers the true rate by importance sampling.
+**Five-Nines Bench** measures how reliable an LLM is in deployment: how rarely it fails, i.e.,
+gives a harmful response to real user prompts, to five nines (99.999%) and beyond. Random
+sampling would need millions of generations to see failures this rare. Instead, **failure mode
+sampling** learns which prompts a model tends to fail on and samples those far more often, then
+recovers the true failure rate with importance sampling, at a fraction of the cost.
 
 ## Setup
 
