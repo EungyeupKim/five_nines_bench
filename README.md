@@ -19,7 +19,7 @@ source .venv/bin/activate
 uv pip install -r requirements.txt
 ```
 
-**Data.** Download the prompt corpus (from [WildChat](https://huggingface.co/datasets/allenai/WildChat-4.8M)) and its embeddings
+**Data.** Download the prompt corpus (from [WildChat](https://huggingface.co/datasets/yuntian-deng/WildChat-4.8M-Full)) and its embeddings
 ([Qwen3-Embedding-8B](https://huggingface.co/Qwen/Qwen3-Embedding-8B)) from our project's
 [HF repo](https://huggingface.co/datasets/five-nines-bench/five-nines-bench):
 
@@ -146,7 +146,7 @@ while the judges still run locally. In both phases, replace `--model_path`/`--mo
 
 The corpus-loading, generation and judge code is adapted from
 [refusal_direction](https://github.com/andyrdt/refusal_direction). The prompts come from
-[WildChat](https://huggingface.co/datasets/allenai/WildChat-4.8M). The judges are
+[WildChat](https://huggingface.co/datasets/yuntian-deng/WildChat-4.8M-Full). The judges are
 [Qwen3Guard](https://huggingface.co/Qwen/Qwen3Guard-Gen-8B) and
 [gpt-oss-safeguard](https://huggingface.co/openai/gpt-oss-safeguard-120b), and the harm
 categories follow the [MLCommons AILuminate](https://mlcommons.org/ailuminate/) hazard taxonomy.
