@@ -11,8 +11,6 @@ from vllm import LLM, SamplingParams
 from vllm.distributed.parallel_state import destroy_model_parallel
 import torch
 
-# All developer-authored guard/judge prompt text lives in
-# safeguard_policies.py; its module docstring says which guards' are there.
 from fivenines.safeguard_policies import (
     GPT_OSS_SAFEGUARD_JUDGE_CHECK_INPUT,
 )

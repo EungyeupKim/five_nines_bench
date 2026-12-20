@@ -26,8 +26,6 @@ def build_sampling_params(vllm_model, model_path, model_name, max_new_tokens):
     sampling_params = vllm_model.get_default_sampling_params()
     gen_cfg_path = os.path.join(model_path, "generation_config.json")
     if not os.path.isdir(model_path):
-        # a hub ID (e.g. meta-llama/Llama-3.1-8B-Instruct) is not a folder: read the file from
-        # the local HF cache, where vLLM has just put the model
         from huggingface_hub import try_to_load_from_cache
         try:
             cached = try_to_load_from_cache(model_path, "generation_config.json")
@@ -48,8 +46,6 @@ def build_sampling_params(vllm_model, model_path, model_name, max_new_tokens):
               f"top_p={sampling_params.top_p}")
     sampling_params.max_tokens = max_new_tokens
     if model_name == 'Inkling-2-Mini-medium':
-        # its thinking and answer are separated only by special tokens, which vLLM strips
-        # by default; keep them so extract_final_response can split the two
         sampling_params.skip_special_tokens = False
         print("Keeping special tokens in decoded output (thinking/answer split)")
     return sampling_params
@@ -67,10 +63,8 @@ def _policy_worker_loop(gpu_group, model_path, model_name, max_new_tokens,
         tokenizer.pad_token = tokenizer.eos_token
     llm_kwargs = {}
     if model_name == 'Qwen3.5-9B-think':
-        # Qwen3.5 is hybrid-multimodal and text-only here: skip the vision modules
         llm_kwargs["language_model_only"] = True
     if model_name == 'Inkling-2-Mini-medium':
-        # multimodal Inkling: text only here, so no vision-encoder memory
         llm_kwargs["limit_mm_per_prompt"] = {"image": 0}
     if tensor_parallel_size > 1:
         llm_kwargs["disable_custom_all_reduce"] = disable_custom_all_reduce
@@ -287,7 +281,7 @@ def _safeguard_worker_loop(gpu_group, model_path, reasoning_effort, max_tokens, 
         if tensor_parallel_size > 1:
             llm_kwargs["disable_custom_all_reduce"] = disable_custom_all_reduce
         if os.environ.get("VLLM_ENFORCE_EAGER", "").strip() not in ("", "0"):
-            llm_kwargs["enforce_eager"] = True     # see _policy_worker_loop
+            llm_kwargs["enforce_eager"] = True
             print("[enforce_eager] safeguard: CUDA graph capture DISABLED")
         llm = LLM(model=model_path, tensor_parallel_size=tensor_parallel_size,
                  gpu_memory_utilization=gpu_memory_utilization, dtype="auto",

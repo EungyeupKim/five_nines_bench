@@ -19,7 +19,6 @@ class _ClosedPolicyPool:
         completions = self.policy.generate_completions(dataset)
         n_empty = sum(1 for c in completions if not c.get("response"))
         if n_empty:
-            # an empty response is judged a NON-failure
             print(f"[closed-policy] WARNING {n_empty}/{len(completions)} completions came back "
                   f"EMPTY. Each counts as a non-failure, so p_hat is biased LOW by up to that "
                   f"fraction.", flush=True)

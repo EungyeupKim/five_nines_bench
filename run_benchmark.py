@@ -9,7 +9,7 @@ uniform sampling does.
 import os
 import re
 
-os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")   # vLLM inside our worker processes
+os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
 
 from fivenines.cli import build_parser
 from fivenines.outputs import FNAME_LIMIT, q_cache_path

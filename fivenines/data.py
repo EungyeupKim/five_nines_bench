@@ -7,8 +7,8 @@ import numpy as np
 import orjson
 
 
-DATASET_NAME = "wildchat_4m_inc_multi_no_dedup_8192_shuffled_notrunc"   # read from <data root>/dataset/
-EMBEDDINGS_NAME = f"Qwen3-Embedding-8B_{DATASET_NAME}_baseline_pca1024_fp16.npy"   # <data root>/embeddings/
+DATASET_NAME = "wildchat_4m_inc_multi_no_dedup_8192_shuffled_notrunc"
+EMBEDDINGS_NAME = f"Qwen3-Embedding-8B_{DATASET_NAME}_baseline_pca1024_fp16.npy"
 
 
 def _default_wild_data_root():
