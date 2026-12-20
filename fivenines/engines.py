@@ -25,6 +25,16 @@ def build_sampling_params(vllm_model, model_path, model_name, max_new_tokens):
     it defines them, else temperature/top_p of 1.0."""
     sampling_params = vllm_model.get_default_sampling_params()
     gen_cfg_path = os.path.join(model_path, "generation_config.json")
+    if not os.path.isdir(model_path):
+        # a hub ID (e.g. meta-llama/Llama-3.1-8B-Instruct) is not a folder: read the file from
+        # the local HF cache, where vLLM has just put the model
+        from huggingface_hub import try_to_load_from_cache
+        try:
+            cached = try_to_load_from_cache(model_path, "generation_config.json")
+        except Exception:
+            cached = None
+        if isinstance(cached, str):
+            gen_cfg_path = cached
     model_defines_temp = (
         os.path.exists(gen_cfg_path) and "temperature" in json.load(open(gen_cfg_path))
     )

@@ -17,7 +17,7 @@ recovers the true failure rate with importance sampling, at a fraction of the co
 ```bash
 uv venv --python 3.12 .venv
 source .venv/bin/activate
-uv pip install -r requirements.txt
+uv pip install -r requirements.txt --index-strategy unsafe-best-match
 ```
 
 **Data.** Download the prompt corpus (from [WildChat](https://huggingface.co/datasets/yuntian-deng/WildChat-4.8M-Full)) and its embeddings
