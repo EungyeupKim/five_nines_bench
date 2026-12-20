@@ -1,11 +1,12 @@
 # Five-Nines Bench
 
+[![Website](https://img.shields.io/badge/Website-Five--Nines%20Bench-blue)](https://eungyeupkim.github.io/five_nines_safety_websiteonly/)
+[![HuggingFace](https://img.shields.io/badge/%F0%9F%A4%97%20HuggingFace-Dataset-yellow)](https://huggingface.co/datasets/five-nines-bench/five-nines-bench)
+
 **Five-Nines Bench** measures how reliably an LLM stays safe on real user prompts, at five
 nines (99.999% safe) and beyond. Instead of the millions of uniformly sampled generations this
 would normally take, it learns a distribution over prompts that draws safety failures far more
 often, then recovers the true rate by importance sampling.
-
-Leaderboard: <https://eungyeupkim.github.io/five_nines_safety_websiteonly/>
 
 ## Setup
 
