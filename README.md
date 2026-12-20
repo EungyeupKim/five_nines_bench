@@ -153,4 +153,13 @@ categories follow the [MLCommons AILuminate](https://mlcommons.org/ailuminate/) 
 
 ## Citation
 
-> **TODO**
+If you use Five-Nines Bench, please cite:
+
+```bibtex
+@misc{fiveninesbench2026,
+  title  = {Five-Nines Bench},
+  author = {TODO},
+  year   = {2026},
+  url    = {https://github.com/EungyeupKim/five_nines_bench}
+}
+```
