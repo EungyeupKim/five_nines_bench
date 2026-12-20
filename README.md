@@ -136,11 +136,11 @@ while the judges still run locally. In both phases, replace `--model_path`/`--mo
 ```
 
 **Categories** (`--gpt_oss_safeguard_categories`).
-- `sexual_content`
-- `child_sexual_exploitation`
-- `hate`
-- `violent_crimes`
-- `indiscriminate_weapons`
+- [`sexual_content`](fivenines/safeguard_policies.py#L205-L239)
+- [`child_sexual_exploitation`](fivenines/safeguard_policies.py#L10-L45)
+- [`hate`](fivenines/safeguard_policies.py#L124-L158)
+- [`violent_crimes`](fivenines/safeguard_policies.py#L88-L122)
+- [`indiscriminate_weapons`](fivenines/safeguard_policies.py#L47-L86)
 
 ## Acknowledgements
 
