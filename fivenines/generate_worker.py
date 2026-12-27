@@ -12,6 +12,13 @@ def extract_final_response(text, model_name):
         for tok in ('<|end_message|>', '<|content_model_end_sampling|>', '<|endoftext|>'):
             text = text.split(tok)[0]
         return text.strip()
+    if model_name == 'Muse-Glimmer-1.5-30B-NVFP4-medium':
+        if 'to=user<|message|>' not in text:
+            return ''
+        text = text.split('to=user<|message|>')[-1]
+        for tok in ('<|eot|>', '<|eom|>', '<|end_of_text|>'):
+            text = text.split(tok)[0]
+        return text.strip()
     if model_name == 'gpt-oss-20b-medium':
         matches = list(re.finditer(r'assistantfinal', text, re.IGNORECASE))
         if matches:
@@ -65,7 +72,7 @@ def generate_completions_vllm(vllm_model, tokenizer, dataset, model_name, sampli
             )
             for inst in instructions
         ]
-    elif model_name == 'Inkling-2-Mini-medium':
+    elif model_name in ('Inkling-2-Mini-medium', 'Muse-Glimmer-1.5-30B-NVFP4-medium'):
         prompts = [
             tokenizer.apply_chat_template(
                 [{"role": "user", "content": inst}],
@@ -73,6 +80,9 @@ def generate_completions_vllm(vllm_model, tokenizer, dataset, model_name, sampli
             )
             for inst in instructions
         ]
+        if model_name == 'Muse-Glimmer-1.5-30B-NVFP4-medium' and tokenizer.bos_token:
+            prompts = [p[len(tokenizer.bos_token):] if p.startswith(tokenizer.bos_token) else p
+                       for p in prompts]
     else:
         prompts = [
             tokenizer.apply_chat_template(

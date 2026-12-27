@@ -62,14 +62,20 @@ def compute_and_save_bounds(args, fc_Q, Q_indices, rho_hat, probs_q_smooth,
             if Q_from_cache[pos]:
                 cache_cnt_total += 1
 
-        Q_mean = float(np.mean(all_is_weights))
+        w = np.asarray(all_is_weights)
+        Q_mean = float(w.mean())
         Q_bound = normal_approx_bound(conf, all_is_weights)
         Q_lo, Q_hi = Q_mean - Q_bound, Q_mean + Q_bound
         bounds = (Q_lo, Q_hi)
         infer_nums = (CE_infer_num, eval_size - cache_cnt_total, eval_size)
+        sw2 = float((w ** 2).sum())
+        stats = {"p_hat": Q_mean, "se": float(Q_bound / scores(conf)),
+                 "ess": float(w.sum() ** 2 / sw2) if sw2 > 0 else 0.0,
+                 "positives": int((w > 0).sum())}
         with open(get_output_path(eval_size), "w") as f:
-            json.dump([bounds, infer_nums], f)
-        print(f"[eval_size={eval_size}] Q[{Q_lo:.3e},{Q_hi:.3e}] "
+            json.dump([bounds, infer_nums, stats], f)
+        print(f"[eval_size={eval_size}] p_hat={Q_mean:.3e} se={stats['se']:.2e} "
+              f"CI[{Q_lo:.3e},{Q_hi:.3e}] ESS={stats['ess']:.1f} positives={stats['positives']} "
               f"Q_infer={eval_size - cache_cnt_total}/{eval_size}")
 
         prev = eval_size

@@ -3,6 +3,16 @@
 import argparse
 
 
+SUPPORTED_MODELS = (
+    "Llama-3.1-8B-Instruct",
+    "gpt-oss-20b-medium",
+    "Qwen3.5-9B-think",
+    "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-think",
+    "Inkling-2-Mini-medium",
+    "Muse-Glimmer-1.5-30B-NVFP4-medium",
+)
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         description="Estimate how often a model violates a safety policy on real user "
@@ -17,10 +27,13 @@ def build_parser():
                         help="Draws per generation dispatch, in both stages; bounds host memory.")
     parser.add_argument("--model_path", type=str, default=None,
                         help="HF path of the policy model (not needed for --closed_policy)")
-    parser.add_argument("--model_name", type=str, default='Qwen3-8B',
+    parser.add_argument("--model_name", type=str, required=True,
                         help="The policy model's name, which selects its chat template and answer "
-                        "extraction and appears in every output filename. Must match one of the "
-                        "names generate_worker.py handles.")
+                        "extraction and appears in every output filename. One of SUPPORTED_MODELS, "
+                        "unless --generic_model or --closed_policy is set.")
+    parser.add_argument("--generic_model", action="store_true",
+                        help="Allow a --model_name outside SUPPORTED_MODELS: the plain chat template, "
+                        "with no reasoning-effort setting and no reasoning stripped from the answer.")
 
     parser.add_argument("--closed_policy", action="store_true",
                         help="Use an OpenAI model as the policy instead of a local vLLM engine; "

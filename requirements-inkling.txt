@@ -1,0 +1,19 @@
+# Dependencies for Inkling-2-Mini, in its own environment: it needs a vLLM nightly (no stable
+# release supports it), newer than the vLLM 0.24 in requirements.txt. The judges
+# (Qwen3Guard-Gen-8B, gpt-oss-safeguard) run in this environment too.
+# vLLM nightly pinned to commit 4e6372f45 (2026-12-04, CUDA 13.0); torch and transformers follow vLLM's pins.
+# Nightly wheels are not kept forever; if the index below is gone, build vLLM from that commit.
+--extra-index-url https://wheels.vllm.ai/4e6372f45e16c09a908ebdd089106597b6fa3b5b
+--extra-index-url https://download.pytorch.org/whl/cu130
+vllm==0.35.0rc1.dev202+g4e6372f45
+
+# --- proprietary models through the OpenAI API ---
+openai==2.46.0
+
+# --- estimation and data handling ---
+orjson
+numpy==2.3.5
+scipy==1.18.0
+scikit-learn==1.9.0
+einops==0.8.0
+tqdm==4.66.4

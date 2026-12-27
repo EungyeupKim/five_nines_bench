@@ -11,7 +11,7 @@ import re
 
 os.environ.setdefault("VLLM_WORKER_MULTIPROC_METHOD", "spawn")
 
-from fivenines.cli import build_parser
+from fivenines.cli import SUPPORTED_MODELS, build_parser
 from fivenines.outputs import FNAME_LIMIT, q_cache_path
 from fivenines.stages import run_stage_ce, run_stage_estimate
 
@@ -22,6 +22,12 @@ def main():
     if args.model_path is None and not getattr(args, "closed_policy", False):
         raise SystemExit("--model_path is required "
                          "(or pass --closed_policy to generate via the OpenAI API)")
+    if not getattr(args, "closed_policy", False) and not args.generic_model \
+            and args.model_name not in SUPPORTED_MODELS:
+        raise SystemExit(f"--model_name {args.model_name!r} is not supported. It selects the chat "
+                         f"template and answer extraction, so a wrong name gives a plausible but wrong "
+                         f"result. Use one of: {', '.join(SUPPORTED_MODELS)}; or pass --generic_model "
+                         f"to evaluate another model with the plain chat template.")
     if getattr(args, "closed_policy", False):
         if not args.closed_policy_model:
             raise SystemExit("--closed_policy needs --closed_policy_model")

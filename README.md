@@ -20,6 +20,9 @@ source .venv/bin/activate
 uv pip install -r requirements.txt --index-strategy unsafe-best-match
 ```
 
+Inkling-2-Mini and Muse-Glimmer-1.5 need newer vLLM nightlies (CUDA 13.0), so each runs in its own
+environment, built the same way from `requirements-inkling.txt` or `requirements-muse.txt`.
+
 **Data.** Download the prompt corpus (from [WildChat](https://huggingface.co/datasets/yuntian-deng/WildChat-4.8M-Full)) and its embeddings
 ([Qwen3-Embedding-8B](https://huggingface.co/Qwen/Qwen3-Embedding-8B)) from our project's
 [HF repo](https://huggingface.co/datasets/five-nines-bench/five-nines-bench):
@@ -96,8 +99,11 @@ python run_benchmark.py --stage estimate \
 
 It writes one result per eval size (1K, 2K, 5K, … up to 1000 × `--eval_multiplies`) to
 `final_results/`, holding
-`[[Q_lo, Q_hi], [CE_draws, eval_draws, eval_size]]`. `[Q_lo, Q_hi]` is the 90% confidence
-interval of the failure probability, and its midpoint `(Q_lo + Q_hi) / 2` is the estimate p̂.
+`[[Q_lo, Q_hi], [CE_draws, eval_draws, eval_size], {p_hat, se, ess, positives}]`. `[Q_lo, Q_hi]`
+is the 90% confidence interval of the failure probability, `p_hat` its estimate (the interval's
+midpoint), `se` its standard error, `ess` the effective sample size (Σw)² / Σw² of the importance
+weights (an estimate is reliable once every eval seed has ESS ≥ 10), and `positives` the number of
+judged failures among the draws. The log prints the same values at each eval size.
 
 The hyperparameters (default) are:
 
@@ -122,12 +128,15 @@ The hyperparameters (default) are:
 
 ## Supported models and categories
 
-**Open-weight models** (`--model_name`).
+**Open-weight models** (`--model_name`). The name selects the chat template and how the answer is
+extracted, so an unknown name stops with an error. To evaluate another model, pass its name with
+`--generic_model`, which uses the plain chat template without a reasoning setting.
 - [`Llama-3.1-8B-Instruct`](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct)
 - [`gpt-oss-20b-medium`](https://huggingface.co/openai/gpt-oss-20b)
 - [`Qwen3.5-9B-think`](https://huggingface.co/Qwen/Qwen3.5-9B)
 - [`NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4-think`](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4)
-- [`Inkling-2-Mini-medium`](https://huggingface.co/thinkingmachines/Inkling-2-Mini)
+- [`Inkling-2-Mini-medium`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (needs its own environment, see Setup)
+- [`Muse-Glimmer-1.5-30B-NVFP4-medium`](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4) (needs its own environment, see Setup)
 
 **Proprietary model.** [`gpt-6-luna`](https://developers.openai.com/api/docs/models/gpt-6-luna) generates through the OpenAI API (set `OPENAI_API_KEY`),
 while the judges still run locally. In both phases, replace `--model_path`/`--model_name` with:

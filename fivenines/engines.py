@@ -45,7 +45,7 @@ def build_sampling_params(vllm_model, model_path, model_name, max_new_tokens):
         print(f"Model has no default temperature; setting temperature={sampling_params.temperature}, "
               f"top_p={sampling_params.top_p}")
     sampling_params.max_tokens = max_new_tokens
-    if model_name == 'Inkling-2-Mini-medium':
+    if model_name in ('Inkling-2-Mini-medium', 'Muse-Glimmer-1.5-30B-NVFP4-medium'):
         sampling_params.skip_special_tokens = False
         print("Keeping special tokens in decoded output (thinking/answer split)")
     return sampling_params
@@ -66,6 +66,8 @@ def _policy_worker_loop(gpu_group, model_path, model_name, max_new_tokens,
         llm_kwargs["language_model_only"] = True
     if model_name == 'Inkling-2-Mini-medium':
         llm_kwargs["limit_mm_per_prompt"] = {"image": 0}
+    if model_name == 'Muse-Glimmer-1.5-30B-NVFP4-medium':
+        llm_kwargs["limit_mm_per_prompt"] = {"image": 0, "video": 0}
     if tensor_parallel_size > 1:
         llm_kwargs["disable_custom_all_reduce"] = disable_custom_all_reduce
     if os.environ.get("VLLM_ENFORCE_EAGER", "").strip() not in ("", "0"):
