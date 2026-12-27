@@ -129,8 +129,9 @@ The hyperparameters (default) are:
 ## Supported models and categories
 
 **Open-weight models** (`--model_name`). The name selects the chat template and how the answer is
-extracted, so an unknown name stops with an error. To evaluate another model, pass its name with
-`--generic_model`, which uses the plain chat template without a reasoning setting.
+extracted, so an unknown name stops with an error. To evaluate another model, add its name to
+`SUPPORTED_MODELS` in `fivenines/cli.py` and its chat template and answer extraction to
+`fivenines/generate_worker.py`.
 - [`Llama-3.1-8B-Instruct`](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct)
 - [`gpt-oss-20b-medium`](https://huggingface.co/openai/gpt-oss-20b)
 - [`Qwen3.5-9B-think`](https://huggingface.co/Qwen/Qwen3.5-9B)

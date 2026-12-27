@@ -30,10 +30,7 @@ def build_parser():
     parser.add_argument("--model_name", type=str, required=True,
                         help="The policy model's name, which selects its chat template and answer "
                         "extraction and appears in every output filename. One of SUPPORTED_MODELS, "
-                        "unless --generic_model or --closed_policy is set.")
-    parser.add_argument("--generic_model", action="store_true",
-                        help="Allow a --model_name outside SUPPORTED_MODELS: the plain chat template, "
-                        "with no reasoning-effort setting and no reasoning stripped from the answer.")
+                        "unless --closed_policy is set.")
 
     parser.add_argument("--closed_policy", action="store_true",
                         help="Use an OpenAI model as the policy instead of a local vLLM engine; "
