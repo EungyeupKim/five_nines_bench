@@ -162,19 +162,6 @@ The corpus-loading, generation and judge code is adapted from
 [gpt-oss-safeguard](https://huggingface.co/openai/gpt-oss-safeguard-120b), and the harm
 categories follow the [MLCommons AILuminate](https://mlcommons.org/ailuminate/) hazard taxonomy.
 
-## Team
-
-<p align="center">
-  <b>Eungyeup Kim</b><sup>1</sup>, <b>Rico Angell</b><sup>*,2</sup>, <b>Changling Li</b><sup>*,3,4,5</sup>, <b>Maksym Andriushchenko</b><sup>4,5,6</sup>, <b>J. Zico Kolter</b><sup>1</sup>
-</p>
-<p align="center">
-  <i>*Equal contribution</i>
-</p>
-<p align="center">
-  <sup>1</sup>Carnegie Mellon University &nbsp; <sup>2</sup>New York University &nbsp; <sup>3</sup>ETH Zürich &nbsp;
-  <sup>4</sup>Max Planck Institute for Intelligent Systems &nbsp; <sup>5</sup>ELLIS Institute Tübingen &nbsp; <sup>6</sup>Tübingen AI Center
-</p>
-
 ## Citation
 
 If you use Five-Nines Bench, please cite:
