@@ -178,9 +178,9 @@ If you use Five-Nines Bench, please cite:
 
 ```bibtex
 @misc{fiveninesbench2026,
-  title  = {Five-Nines Bench},
+  title  = {Five-Nines Bench: Measuring Five-Nines Reliability in LLM Safety},
   author = {Kim, Eungyeup and Angell, Rico and Li, Changling and Andriushchenko, Maksym and Kolter, J. Zico},
   year   = {2026},
-  url    = {https://github.com/EungyeupKim/five_nines_bench}
+  url    = {https://eungyeupkim.github.io/five_nines_safety_websiteonly/blog.html}
 }
 ```
