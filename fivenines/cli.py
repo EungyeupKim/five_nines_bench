@@ -34,7 +34,11 @@ def build_parser():
 
     parser.add_argument("--closed_policy", action="store_true",
                         help="Use an OpenAI model as the policy instead of a local vLLM engine; "
-                             "guards still run locally. Needs OPENAI_API_KEY.")
+                             "guards still run locally. Needs the key for --closed_policy_provider.")
+    parser.add_argument("--closed_policy_provider", type=str, default="openai",
+                        choices=["openai", "claude"],
+                        help="Which API backs the closed policy. claude needs ANTHROPIC_API_KEY; "
+                             "openai needs OPENAI_API_KEY.")
     parser.add_argument("--closed_policy_model", type=str, default="gpt-5-nano",
                         help="Policy model when --closed_policy is set.")
     parser.add_argument("--policy_reasoning_effort", type=str, default="minimal",

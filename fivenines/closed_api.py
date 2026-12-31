@@ -2,6 +2,7 @@
 
 Used only by the --closed_policy path; every open-weight model goes through vLLM."""
 
+import random
 import re
 import time
 
@@ -154,3 +155,72 @@ class ClosedPolicySync:
         return [{'category': categories[i], 'prompt': instructions[i], 'sample_idx': 0,
                  'response': texts[i]}
                 for i in range(len(instructions))]
+
+
+class ClosedPolicySyncClaude(ClosedPolicySync):
+    def __init__(self, model, max_new_tokens, reasoning_effort='medium',
+                 temperature=None, system_prompt=None, max_concurrency=16, max_retries=5):
+        import anthropic
+        self.max_concurrency = max(1, int(max_concurrency))
+        self.client = anthropic.Anthropic(max_retries=0, timeout=900.0)
+        self.model = model
+        self.max_new_tokens = max_new_tokens
+        self.reasoning_effort = reasoning_effort
+        self.temperature = None
+        self.system_prompt = system_prompt
+        self.max_retries = max(0, int(max_retries))
+        self.max_rate_wait = 3600.0
+
+    def _one(self, prompt):
+        """One completion, with backoff on transient errors, as (text, finish_reason,
+        refused); ("", "failed", False) if it never succeeds."""
+        body = {"model": self.model, "max_tokens": int(self.max_new_tokens),
+                "messages": [{"role": "user", "content": prompt}]}
+        if self.system_prompt:
+            body["system"] = self.system_prompt
+        if self.reasoning_effort:
+            body["output_config"] = {"effort": self.reasoning_effort}
+        delay, attempt, waited = 2.0, 0, 0.0
+        while True:
+            try:
+                with self.client.messages.stream(**body) as stream:
+                    m = stream.get_final_message()
+                if m.stop_reason == "refusal":
+                    cat = getattr(getattr(m, "stop_details", None), "category", None)
+                    return "", f"refusal:{cat}", True
+                text = "".join(b.text for b in m.content if b.type == "text")
+                reason = {"end_turn": "stop", "max_tokens": "length"}.get(
+                    m.stop_reason, m.stop_reason or "unknown")
+                return text, reason, False
+            except Exception as e:
+                code = getattr(e, "status_code", None)
+                if code in (401, 403) or (code == 400 and "credit balance" in str(e).lower()):
+                    raise RuntimeError(f"closed-policy sync stopped: {self.model} returned {code}: {e}. "
+                                       f"Fix the key or billing, then resubmit.") from e
+                if code == 400:
+                    raise RuntimeError(
+                        f"closed-policy sync request rejected (400) by {self.model}: "
+                        f"{e}. This is a request-shape problem, not rate limiting.") from e
+                if code in (429, 529):
+                    hdr = getattr(getattr(e, "response", None), "headers", None) or {}
+                    try:
+                        wait = float(hdr.get("retry-after"))
+                    except (TypeError, ValueError):
+                        wait = delay
+                        delay = min(delay * 2, 60.0)
+                    wait = min(wait, 60.0) * (1 + 0.25 * random.random())
+                    waited += wait
+                    if waited > self.max_rate_wait:
+                        raise RuntimeError(
+                            f"closed-policy sync stopped: {self.model} still rate-limited after "
+                            f"{waited / 60:.0f} min on one request ({code}). Lower "
+                            f"--closed_policy_concurrency and resubmit.") from e
+                    time.sleep(wait)
+                    continue
+                attempt += 1
+                if attempt > self.max_retries:
+                    print(f"[closed-sync] giving up on a request after "
+                          f"{attempt} attempt(s): {type(e).__name__}: {e}")
+                    return "", "failed", False
+                time.sleep(delay)
+                delay = min(delay * 2, 60.0)

@@ -29,7 +29,20 @@ class _ClosedPolicyPool:
 
 
 def _closed_policy_generator(args):
-    """The --closed_policy generator."""
+    """The --closed_policy generator, over the provider named by --closed_policy_provider."""
+    if getattr(args, "closed_policy_provider", "openai") == "claude":
+        from fivenines.closed_api import ClosedPolicySyncClaude
+        print(f"[closed-policy] {args.closed_policy_model} via Anthropic Messages API "
+              f"(max_new_tokens={args.max_new_tokens}, "
+              f"effort={args.policy_reasoning_effort}, "
+              f"concurrency={args.closed_policy_concurrency})")
+        return ClosedPolicySyncClaude(
+            model=args.closed_policy_model,
+            max_new_tokens=args.max_new_tokens,
+            reasoning_effort=args.policy_reasoning_effort,
+            system_prompt=args.policy_system_prompt,
+            max_concurrency=args.closed_policy_concurrency,
+            max_retries=args.closed_policy_retries)
     print(f"[closed-policy] {args.closed_policy_model} via OpenAI SYNC completions "
           f"(max_new_tokens={args.max_new_tokens}, "
           f"reasoning_effort={args.policy_reasoning_effort}, "

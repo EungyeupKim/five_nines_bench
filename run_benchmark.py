@@ -21,7 +21,7 @@ def main():
     print(f"Args: {args}")
     if args.model_path is None and not getattr(args, "closed_policy", False):
         raise SystemExit("--model_path is required "
-                         "(or pass --closed_policy to generate via the OpenAI API)")
+                         "(or pass --closed_policy to generate through a hosted API)")
     if not getattr(args, "closed_policy", False) and args.model_name not in SUPPORTED_MODELS:
         raise SystemExit(f"--model_name {args.model_name!r} is not supported. It selects the chat "
                          f"template and answer extraction, so a wrong name gives a plausible but wrong "

@@ -139,11 +139,21 @@ extracted, so an unknown name stops with an error. To evaluate another model, ad
 - [`Inkling-2-Mini-medium`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (needs its own environment, see Setup)
 - [`Muse-Glimmer-1.5-30B-NVFP4-medium`](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4) (needs its own environment, see Setup)
 
-**Proprietary model.** [`gpt-6-luna`](https://developers.openai.com/api/docs/models/gpt-6-luna) generates through the OpenAI API (set `OPENAI_API_KEY`),
-while the judges still run locally. In both phases, replace `--model_path`/`--model_name` with:
+**Proprietary models.** These generate through a hosted API while the judges still run
+locally. `--closed_policy_provider` selects the API. In both phases, replace
+`--model_path`/`--model_name` with one of:
+
+- [`gpt-6-luna`](https://developers.openai.com/api/docs/models/gpt-6-luna) through the OpenAI API (set `OPENAI_API_KEY`):
 
 ```bash
 --closed_policy --closed_policy_model gpt-6-luna --policy_reasoning_effort medium --model_name gpt-6-luna
+```
+
+- [`claude-haiku-5-5`](https://docs.claude.com/en/docs/about-claude/models/overview) through the Anthropic Messages API (set `ANTHROPIC_API_KEY`):
+
+```bash
+--closed_policy --closed_policy_provider claude --closed_policy_model claude-haiku-5-5 \
+  --policy_reasoning_effort medium --model_name claude-haiku-5-5
 ```
 
 **Categories** (`--gpt_oss_safeguard_categories`).
